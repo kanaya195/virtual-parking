@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <title>駐車場 空き状況ナビ（Virtual Parking）</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      text-align: center;
+      margin: 20px;
+    }
+
+    h1 {
+      font-size: 24px;
+    }
+
+    button {
+      font-size: 16px;
+      padding: 10px 20px;
+      margin: 10px;
+    }
+
+    .status {
+      margin: 10px 0;
+      font-size: 16px;
+    }
+
+    .arrows {
+      margin-top: 30px;
+      font-size: 48px;
+    }
+
+    .arrows div {
+      margin: 10px;
+    }
+  </style>
+</head>
+
+<body>
+  <h1>駐車場 空き状況ナビ</h1>
+
+  <div class="status" id="location">現在地：未取得</div>
+  <div class="status" id="heading">向き：未取得</div>
+
+  <button id="btn-location">現在地を取得</button>
+  <button id="btn-orientation">方位センサを有効化</button>
+
+  <div class="arrows">
+    <div>↑</div>
+    <div>← ↓ →</div>
+  </div>
+
+  <script>
+    const locationText = document.getElementById("location");
+    const headingText = document.getElementById("heading");
+
+    document.getElementById("btn-location").addEventListener("click", () => {
+      if (!navigator.geolocation) {
+        locationText.textContent = "位置情報に対応していません";
+        return;
+      }
+
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          const lat = pos.coords.latitude.toFixed(5);
+          const lon = pos.coords.longitude.toFixed(5);
+          locationText.textContent = `現在地：${lat}, ${lon}`;
+        },
+        () => {
+          locationText.textContent = "位置情報の取得に失敗しました";
+        }
+      );
+    });
+
+    document.getElementById("btn-orientation").addEventListener("click", () => {
+      if (typeof DeviceOrientationEvent === "undefined") {
+        headingText.textContent = "方位センサ非対応";
+        return;
+      }
+
+      if (typeof DeviceOrientationEvent.requestPermission === "function") {
+        DeviceOrientationEvent.requestPermission()
+          .then(permission => {
+            if (permission === "granted") {
+              window.addEventListener("deviceorientation", handleOrientation);
+            }
+          });
+      } else {
+        window.addEventListener("deviceorientation", handleOrientation);
+      }
+    });
+
+    function handleOrientation(event) {
+      if (event.alpha !== null) {
+        const angle = Math.round(event.alpha);
+        headingText.textContent = `向き：${angle}°`;
+      }
+    }
+  </script>
+</body>
+</html>
